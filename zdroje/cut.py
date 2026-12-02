@@ -10,7 +10,9 @@ for i,f in enumerate(files):
     m0=(s>55)
     med=np.median(s[m0])
     thr=max(55,0.7*med)
-    m=(s>thr).astype(np.uint8)*255
+    if i==3: thr=40  # pale corner of this yellow card
+    m=(s>thr)
+    m=m.astype(np.uint8)*255
     m=cv2.morphologyEx(m,cv2.MORPH_OPEN,np.ones((21,21),np.uint8))
     m=cv2.morphologyEx(m,cv2.MORPH_CLOSE,np.ones((25,25),np.uint8))
     cnts,_=cv2.findContours(m,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE)
@@ -23,4 +25,4 @@ for i,f in enumerate(files):
     x0,y0=max(0,x-p),max(0,y-p); x1,y1=min(img.shape[1],x+w+p),min(img.shape[0],y+h+p)
     rgba=cv2.cvtColor(img,cv2.COLOR_BGR2RGBA); rgba[:,:,3]=mask
     Image.fromarray(rgba[y0:y1,x0:x1]).save(f"{out}/card{i:02d}.png")
-    print(i,f,int(thr),w,h,cv2.contourArea(c)/(w*h))
+    print(i,f,int(thr),w,h)
